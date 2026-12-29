@@ -1,5 +1,5 @@
 name: study
-on: {workflow_dispatch: {inputs: {step: {description: explore or sealed, default: explore}}}}
+on: {workflow_dispatch: {inputs: {step: {description: "explore, sealed or export", default: explore}}}}
 permissions: {contents: read}
 jobs:
   study:
@@ -16,3 +16,5 @@ jobs:
         run: rm sealed.parquet && python study/explore.py > explore.txt && python study/choose.py
       - if: inputs.step == 'sealed'
         run: python study/sealed.py
+      - if: inputs.step == 'export'
+        run: cd study && cp ../*.parquet . && python export.py
