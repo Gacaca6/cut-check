@@ -1,0 +1,7 @@
+opl.zip
+*.parquet
+__pycache__/
+node_modules/
+.env
+.dev.vars
+.wrangler/
