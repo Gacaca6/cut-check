@@ -54,9 +54,9 @@ function show() {
   const kept = `${Math.round(r.effort.before.sets)} sets a week then, ${Math.round(r.effort.now.sets)} now`;
   return `${note()}${tabs()}<div class="result"><div class="box"><div><h1 class="verdict" tabindex="-1">${headline(r)}</h1><p>${summary(r)}</p></div>
     <ul class="lights ${lit ? '' : 'on'}">${lamp(L.strength, 'Strength', `${word[L.strength]}<br>${signed(r.change)}`)}${lamp(L.pace, 'Pace', `${word[L.pace]}<br>${pace}`)}${lamp(L.training, 'Training', `${word[L.training]}<br>${kept}`)}</ul></div>
-  <section><h2>Do this next</h2><ul class="steps">${nextSteps(r, S.unit).map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul></section>
+  <section><h2>Do this next</h2><ul class="steps">${nextSteps(r, S.unit).map(([h, p, link]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}${link ? ` <a href="${link}">Source</a>` : ''}</p></li>`).join('')}</ul></section>
   <section class="${range ? 'beside' : ''}"><div><h2>You and lifters like you</h2><p>${comparison(r)}</p>${range ? `<p class="quiet">Up is stronger, right is heavier. The bands are widened for the noise in your own log. ${r.level.known ? 'They fit your starting strength, worked out from your squat, bench and deadlift.' : 'Your log does not have squat, bench and deadlift together at the start, so the bands use the least competitive third of lifters. If you are already strong, expect a little less than they show.'}</p>` : ''}</div>${range ? `<div><div data-chart="fan"></div><ul class="key"><li><i style="background:var(--b80)"></i>8 in 10 lifters</li><li><i style="background:var(--b50)"></i>Middle half</li><li><i class="ln" style="background:var(--blue)"></i>Typical</li></ul></div>` : ''}</section>
-  <section class="beside"><div><div class="head"><h2>What is being compared</h2>${units()}</div><p>${S.data.weights.length ? `Your middle weigh-in went from ${load(w.before, S.unit)} to ${load(w.now, S.unit)}.` : `You typed ${load(w.before, S.unit)} before and ${load(w.now, S.unit)} now.`} Strength is compared over the same two six-week blocks.</p></div><div><div data-chart="weight"></div>${S.how === 'typed' && !S.data.madeUp ? '' : startNote(r)}</div></section>
+  <section class="beside"><div><div class="head"><h2>What is being compared</h2>${units()}</div><p>${S.data.weights.length ? `Your middle weigh-in went from ${load(w.before, S.unit)} to ${load(w.now, S.unit)}.` : `You typed ${load(w.before, S.unit)} before and ${load(w.now, S.unit)} now.`} Strength is compared over the same two six-week blocks. The second one ends with your last workout, on ${longDate(r.end)}.</p></div><div><div data-chart="weight"></div>${S.how === 'typed' && !S.data.madeUp ? '' : startNote(r)}</div></section>
   <section class="split"><div><h2>Exercise by exercise</h2><p>The answer is the middle of these. Don't act on one line: a single exercise often jumps 5% or more by chance.</p><div class="scroll"><table><thead><tr><th scope="col">Best estimated single</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>${r.strength.lifts.map(l => `<tr><td>${esc(l.name)}</td><td>${load(l.before, S.unit)}</td><td>${load(l.now, S.unit)}</td><td>${signed(100 * (l.now / l.before - 1))}</td></tr>`).join('')}</tbody></table></div></div>
     <div><h2>What this cannot tell you</h2><ul class="limits"><li>How much muscle you have. Strength is a stand-in for it.</li><li>Why your strength moved. The lifters show what usually happens, not what caused it.</li><li>Whether your exercises move like squat, bench and deadlift, which is all the lifters were tested on. We assume they do.</li><li>The lifters all compete. People who don't may differ.</li></ul></div></section>
   ${S.data.madeUp ? `<section><h2>Now your own log</h2><p>Connecting takes about a minute. Cut Check can read your log but cannot change it.</p><div class="row" style="margin-top:1.1rem">${S.me?.connected ? button('ask', 'Check my log', 'go') : '<a class="btn go" href="/api/login">Connect Hevy</a>'}</div></section>` : ''}</div>`;
@@ -67,7 +67,7 @@ function stopped(r) {
   const text = sum ? `Cut Check needs four exercises done on three days in both six-week blocks. You have ${m.have}, so ${m.need} more ${m.need === 1 ? 'is' : 'are'} needed. A guess from less than that would be wrong too often to be worth reading.` : r.stop === 'weight' ? 'There is no weigh-in in one of the two six-week blocks. Move the start date, or type two weights instead.' : `The two blocks must be 8 to 77 weeks apart. These are ${Math.round(far / 7)} weeks apart.`;
   return `${note()}${tabs()}<div class="result"><div class="box"><div><h1 class="verdict" tabindex="-1">${sum ? 'Not enough logged yet. No lights.' : r.stop === 'weight' ? 'No body weight for one of the blocks.' : 'Those dates are too close or too far apart.'}</h1><p>${text}</p></div><ul class="lights">${['Strength', 'Pace', 'Training'].map(n => lamp('none', n, word.none)).join('')}</ul></div>
   ${sum ? `<section><h2>What to do about it</h2><ul class="steps">${m.close.length ? `<li><h3>Closest to counting</h3><ul class="limits">${m.close.map(c => `<li>${esc(c.name)}: ${c.text}</li>`).join('')}</ul></li>` : ''}<li><h3>In your next sessions</h3><p>Repeat the same four to six exercises instead of swapping them, with sets of 1 to 10 reps. Three sessions of each is enough for the “now” block.</p></li>${m.close.some(c => !c.fixable) ? '<li><h3>If the first block is the gap</h3><p>You cannot add old workouts, but you can compare with other weeks. Try moving the date below.</p></li>' : ''}</ul></section>` : ''}
-  <section><h2>Compare with other weeks</h2>${S.how === 'typed' && !S.data.madeUp ? '' : startNote(r)}<div class="row" style="margin-top:1rem">${S.data.madeUp ? '' : button('ask', 'Change my answers')}</div></section></div>`;
+  <section><h2>Compare with other weeks</h2>${S.how === 'typed' && !S.data.madeUp ? '' : startNote(r)}<div class="row" style="margin-top:1rem">${S.data.madeUp ? '' : button('ask', r.stop === 'weight' ? 'Type two weights instead' : 'Change my answers', r.stop === 'weight' ? 'go' : '')}</div></section></div>`;
 }
 
 const note = () => S.note ? `<p class="note bad" role="alert">${esc(S.note)}</p>` : '';
@@ -99,13 +99,14 @@ async function get(path) {
   }
 }
 const wait = ms => new Promise(f => setTimeout(f, ms));
-/** Reads pages newest first, a few at a time, and stops at the first page that is older than we need. */
+/** Reads pages a few at a time, starting from the newer end whichever way Hevy sorts them, and stops once they are older than we need. */
 async function pages(path, key, progress) {
-  const oldest = today() - MAX_GAP - 2 * WINDOW, day = x => dayNumber(x.day), first = await get(`${path}?page=1`), out = [...first[key]]; let done = 1;
-  const old = p => p[key].length > 0 && p[key].every(x => day(x) < oldest);
-  for (let next = 2, stop = old(first); next <= first.pages && !stop; next += 4) {
-    const got = await Promise.all([0, 1, 2, 3].map(i => next + i).filter(n => n <= first.pages).map(n => get(`${path}?page=${n}`)));
-    for (const p of got) { out.push(...p[key]); done++; if (old(p)) stop = true; } progress?.(out.length, done / first.pages);
+  const oldest = today() - MAX_GAP - 2 * WINDOW, day = x => dayNumber(x.day), top = p => Math.max(0, ...p[key].map(day)), at = n => get(`${path}?page=${n}`);
+  const first = await at(1), n = first.pages, final = n > 1 ? await at(n) : first, out = [...first[key], ...(n > 1 ? final[key] : [])];
+  const order = Array.from({ length: Math.max(0, n - 2) }, (_, i) => i + 2); if (top(final) > top(first)) order.reverse();
+  for (let i = 0; i < order.length; i += 4) {
+    const got = await Promise.all(order.slice(i, i + 4).map(at)); for (const p of got) out.push(...p[key]);
+    progress?.(out.length, (i + 6) / n); if (got.every(p => top(p) < oldest)) break;
   }
   return out.map(x => ({ ...x, day: day(x) })).filter(x => x.day >= oldest);
 }

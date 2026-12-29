@@ -28,14 +28,14 @@ export function comparison(r) {
 export function nextSteps(r, unit = 'kg') {
   const out = [], { strength, pace, training } = r.lights, a = r.effort.before, b = r.effort.now;
   const sets = `You did about ${Math.round(a.sets)} working sets a week before and about ${Math.round(b.sets)} now.`;
-  if (pace === 'red') out.push(['Slow the weight loss down', `You have been losing ${one(r.pace)}% a week. The usual advice for keeping muscle is 0.5 to 1% a week. For you that is ${small(r.weight.now * .005, unit)} to ${small(r.weight.now * .01, unit)} ${unit} a week.`]);
+  if (pace === 'red') out.push(['Slow the weight loss down', `You have been losing ${one(r.pace)}% a week. A research review written for bodybuilders advises 0.5 to 1% a week to keep the most muscle. For you that is ${small(r.weight.now * .005, unit)} to ${small(r.weight.now * .01, unit)} ${unit} a week.`, 'https://doi.org/10.1186/1550-2783-11-20']);
   if (training === 'red') out.push([strength === 'red' ? 'Put the sets back' : 'Bring some sets back', `${sets} Work back towards ${Math.round(a.sets)}, a few sets each week, before you change your exercises.`]);
   if (strength === 'red' && pace === 'white' && training === 'white') out.push(r.direction === 'loss'
     ? ['Hold your weight steady for two to three weeks', 'Your pace and your training look fine, so your log does not show the cause. Eat enough to stop losing for a short while, keep the same sessions, and see if strength comes back. Sleep and stress are worth a look too.']
-    : ['Change the training, not the diet', `Your weight is not the reason. ${sets} Pick your two or three main lifts and plan the next block around adding a little load or a rep each week.`]);
+    : ['Change the training, not the diet', `Your weight has not dropped, so eating too little is a less likely cause. ${sets} Plan the next block around adding a little load or a rep each week on two or three main lifts. If you were only trying to maintain, this may be fine: these lifters were training to improve.`]);
   if (strength === 'white' && !out.length) out.push(['Change nothing', `Nothing here needs fixing. Keep about ${Math.round(b.sets)} working sets over ${one(b.days)} training days a week, and keep the loads up.`]);
   if (strength === 'none') out.push([r.direction === 'loss' ? 'Compare a shorter stretch' : 'Compare a different stretch', 'Move the start date below until the change in weight is under 15%.']);
-  out.push([`Check again after ${longDate(r.end + 21)}`, 'Three more weeks of training is about the least that can change this answer. Checking daily only shows you noise.']);
+  const soon = r.end + 21; out.push([soon * 864e5 > Date.now() ? `Check again after ${longDate(soon)}` : 'Check again after three more weeks of training', 'Three more weeks of training is about the least that can change this answer. Checking daily only shows you noise.']);
   if (r.weight.change <= -10) out.push(['Did you mean to lose this much?', 'If not, see a doctor. Losing weight without trying can be a sign of illness.']);
   return out;
 }

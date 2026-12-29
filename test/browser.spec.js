@@ -32,6 +32,7 @@ test('typed weights never read body weight, and bad numbers are explained', asyn
 test('a long history is cut short, and a busy Hevy is tried again', async ({ page }) => {
   test.setTimeout(60000); await connect(page, 'long', '&busy'); await expect(page.locator('h1')).toHaveText('Two questions first', { timeout: 40000 }); const n = await seen(); expect(n.busy).toBeGreaterThanOrEqual(2); expect(n.workouts).toBeLessThan(45);
 });
+test('oldest-first pages give the same answer', async ({ page }) => { test.setTimeout(60000); await connect(page, 'backwards'); await answer(page); await expect(page.locator('h1')).toHaveText('Three white lights. Carry on.'); expect((await seen()).workouts).toBeLessThan(45); });
 test('no weigh-ins, an empty log and a refusal all get a plain answer', async ({ page }) => {
   await connect(page, 'noweight'); await answer(page); await expect(page.locator('.err')).toContainText('no weigh-ins');
   await page.context().clearCookies(); await connect(page, 'empty'); await expect(page.locator('h1')).toHaveText('Your Hevy log is empty');
