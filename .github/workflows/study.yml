@@ -1,0 +1,18 @@
+name: study
+on: {workflow_dispatch: {inputs: {step: {description: explore or sealed, default: explore}}}}
+permissions: {contents: read}
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pandas pyarrow scikit-learn
+      - run: curl -fsSL -o opl.zip https://openpowerlifting.gitlab.io/opl-csv/files/openpowerlifting-latest.zip && sha256sum opl.zip
+      - run: python study/pairs.py opl.zip
+      - if: inputs.step == 'explore'
+        run: rm sealed.parquet && python study/explore.py
+      - if: inputs.step == 'sealed'
+        run: python study/sealed.py
