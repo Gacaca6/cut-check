@@ -5,3 +5,6 @@ node_modules/
 .env
 .dev.vars
 .wrangler/
+
+.vercel
+.env*

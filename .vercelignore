@@ -1,0 +1,8 @@
+.dev.vars
+.env*
+study
+test
+dev.js
+.github
+*.zip
+*.parquet
