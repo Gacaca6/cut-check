@@ -4,7 +4,6 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, timingSafeEqua
 
 const SITE = () => process.env.HEVY_SITE || 'https://hevy.com';
 const API = () => process.env.HEVY_API || 'https://api.hevyapp.com';
-const LIFTS = { squat: 'D04AC939', bench: '79D0BB3A', deadlift: 'C6272009' };
 
 const key = () => Buffer.from(hkdfSync('sha256', process.env.HEVY_CLIENT_SECRET, 'cut-check', 'session cookie', 32));
 export function seal(data) {
@@ -82,19 +81,18 @@ async function ask(r, path, pick) {
   return reply(200, pick(data));
 }
 
-// Only date, load, reps, effort and set type leave this function. No titles, notes, photos or places.
-export function lift(r) {
-  const q = new URL(r.url).searchParams, id = Object.hasOwn(LIFTS, q.get('name') || '') && LIFTS[q.get('name')];
-  if (!id) return reply(400, { error: 'unknown_lift' });
-  const from = new Date(Date.now() - 730 * 864e5).toISOString();
-  return ask(r, `/v1/exercise_history/${id}?start_date=${encodeURIComponent(from)}`, d => ({ sets: (d.exercise_history || [])
-    .filter(s => s.weight_kg > 0 && s.reps > 0)
-    .map(s => ({ day: s.workout_start_time, kg: s.weight_kg, reps: s.reps, rpe: s.rpe ?? null, type: s.set_type })) }));
+const pageOf = r => { const n = Number(new URL(r.url).searchParams.get('page') || 1); return Number.isInteger(n) && n >= 1 && n <= 400 ? n : 0; };
+
+// Only the day, exercise names, load, reps and warm-up mark leave this function. No workout titles, notes, photos or places.
+export function workouts(r) {
+  const page = pageOf(r); if (!page) return reply(400, { error: 'bad_page' });
+  return ask(r, `/v1/workouts?page=${page}&pageSize=10`, d => ({ pages: d.page_count || 1, workouts: (d.workouts || []).filter(w => w.start_time).map(w => ({
+    day: w.start_time, exercises: (w.exercises || []).map(x => ({ name: String(x.title || 'Exercise').slice(0, 80),
+      sets: (x.sets || []).filter(s => s.reps > 0 || s.duration_seconds > 0 || s.distance_meters > 0).map(s => [s.weight_kg || 0, s.reps || 0, s.type === 'warmup' || s.set_type === 'warmup']) })) })) }));
 }
 // Body weight only, never the other measurements or pictures.
 export function weight(r) {
-  const page = Number(new URL(r.url).searchParams.get('page') || 1);
-  if (!Number.isInteger(page) || page < 1 || page > 200) return reply(400, { error: 'bad_page' });
+  const page = pageOf(r); if (!page) return reply(400, { error: 'bad_page' });
   return ask(r, `/v1/body_measurements?page=${page}&pageSize=10`, d => ({ pages: d.page_count || 1,
     weights: (d.body_measurements || []).filter(m => m.weight_kg > 0).map(m => ({ day: m.date, kg: m.weight_kg })) }));
 }

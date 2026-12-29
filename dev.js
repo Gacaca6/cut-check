@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-const API = new Set(['login', 'callback', 'me', 'lift', 'weight', 'logout']);
+const API = new Set(['login', 'callback', 'me', 'workouts', 'weight', 'logout']);
 const port = Number(process.env.PORT) || 8787;
 createServer(async (q, s) => {
   try {

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy, Cut Check</title>
+<meta name="description" content="What Cut Check reads from Hevy, what it does with it, and what it never does."><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="mark" href="/" aria-label="Cut Check, start page"><i></i><i></i><i></i><b>Cut Check</b></a></header>
+<main id="main" class="doc">
+<h1>Privacy</h1>
+<p>Cut Check saves nothing about you. There is no database, no account and no tracking.</p>
+<h2>What it reads</h2>
+<ul><li><strong>Your Hevy username</strong>, to show whose log is connected. Hevy also sends a profile picture address, which is thrown away.</li>
+<li><strong>Your workouts from about the last 19 months:</strong> the day, exercise names, weight, reps and which sets were warm-ups. Workout titles, notes, photos and other details are dropped before anything reaches your browser.</li>
+<li><strong>Your body weight, only if you choose “Read my weigh-ins from Hevy”.</strong> This is health data, so it is asked for separately, each time. You can type two weights instead. Other measurements and progress pictures are never passed on.</li></ul>
+<h2>What happens to it</h2>
+<ul><li>Hevy's data passes through our server on its way to your browser. The server does not store it or write it to a log.</li><li>All sums are done in your browser, in that one tab. Closing or reloading the tab wipes them.</li><li>Your data is not sold, not shared, not mixed with other people's, and not used to train AI models.</li><li>The comparison uses only public competition results from OpenPowerlifting, never other Hevy users.</li></ul>
+<h2>The connection to Hevy</h2>
+<ul><li>Cut Check asks for two read permissions, for workouts and body measurements. It cannot change anything in your account.</li><li>The key Hevy gives us is encrypted and kept in one cookie in your browser. It lasts under an hour, then you would connect again. We do not keep the longer-lasting key Hevy offers.</li><li>“Disconnect” deletes that cookie at once. A second short cookie, used only while you sign in, goes when sign-in ends.</li></ul>
+<h2>Who is involved</h2>
+<p>The site runs on Vercel, which handles the web traffic and may keep short technical logs, such as an internet address and the page asked for. Hevy's own privacy policy covers your data in Hevy.</p>
+<h2>Your choices and questions</h2>
+<p>Because nothing is kept, there is nothing for us to look up, correct or delete. The project is run by Gacaca Godwin in Rwanda. For questions or complaints, <a href="https://github.com/Gacaca6/cut-check/issues">open an issue on GitHub</a>, and please leave health details out because issues are public. You can also complain to the data protection authority where you live.</p>
+<p>Cut Check is an independent project, not made or endorsed by Hevy, and is not medical advice. Last changed 29 December 2026.</p>
+</main>
+<footer><p><a href="/">Back to Cut Check</a></p></footer>
+</body>
+</html>

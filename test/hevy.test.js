@@ -11,9 +11,8 @@ before(async () => {
       const send = (c, o) => s.writeHead(c, { 'content-type': 'application/json' }).end(JSON.stringify(o));
       if (q.url === '/api/token') return b.includes('code=good') ? send(200, { access_token: 'TOKEN', refresh_token: 'REFRESH', expires_in: 3600, username: 'sam' }) : send(400, { error: 'invalid_grant' });
       if (mode !== 200) return send(mode, {});
-      if (q.url.startsWith('/v1/exercise_history/')) return send(200, { exercise_history: [
-        { workout_title: 'Private', workout_start_time: '2026-10-01T10:00:00Z', weight_kg: 100, reps: 5, rpe: 8, set_type: 'normal' },
-        { workout_start_time: '2026-10-01T10:00:00Z', weight_kg: null, reps: 5, set_type: 'normal' }] });
+      if (q.url.startsWith('/v1/workouts')) return send(200, { page: 1, page_count: 7, workouts: [{ id: 'w', title: 'Private', description: 'secret note', media: [{ url: 'x' }], start_time: '2026-10-01T10:00:00Z',
+        exercises: [{ title: 'Squat (Barbell)', notes: 'private', sets: [{ type: 'warmup', weight_kg: 60, reps: 5 }, { type: 'normal', weight_kg: 100, reps: 5, rpe: 8 }, { type: 'normal', weight_kg: null, reps: 12 }, { type: 'normal', weight_kg: null, reps: null }] }] }] });
       send(200, { page: 1, page_count: 3, body_measurements: [{ date: '2026-10-01', weight_kg: 80, waist: 90, picture_url: 'x' }, { date: '2026-10-02', weight_kg: null, waist: 91 }] });
     });
   });
@@ -47,23 +46,23 @@ test('wrong, missing or empty state, a refusal and a bad code all stop', async (
 });
 test('only the needed numbers are passed on', async () => {
   const c = `cc_session=${jar(await signIn()).cc_session}`;
-  assert.deepEqual(await (await h.lift(req('/api/lift?name=squat', c))).json(), { sets: [{ day: '2026-10-01T10:00:00Z', kg: 100, reps: 5, rpe: 8, type: 'normal' }] });
+  assert.deepEqual(await (await h.workouts(req('/api/workouts?page=2', c))).json(), { pages: 7, workouts: [{ day: '2026-10-01T10:00:00Z', exercises: [{ name: 'Squat (Barbell)', sets: [[60, 5, true], [100, 5, false], [0, 12, false]] }] }] });
+  assert.equal(seen.at(-1).url, '/v1/workouts?page=2&pageSize=10');
   assert.equal(seen.at(-1).auth, 'Bearer TOKEN');
   assert.deepEqual(await (await h.weight(req('/api/weight?page=1', c))).json(), { pages: 3, weights: [{ day: '2026-10-01', kg: 80 }] });
 });
 test('odd requests never reach Hevy', async () => {
   const c = `cc_session=${jar(await signIn()).cc_session}`, n = seen.length;
-  for (const p of ['?name=../user/info', '?name=__proto__', '?name=constructor', '']) assert.equal((await h.lift(req('/api/lift' + p, c))).status, 400);
-  for (const p of ['0', '1.5', 'x', '1%26a=b', '999']) assert.equal((await h.weight(req('/api/weight?page=' + p, c))).status, 400);
-  assert.equal((await h.lift(req('/api/lift?name=bench'))).status, 401); assert.equal(seen.length, n);
+  for (const p of ['0', '1.5', 'x', '1%26a=b', '999']) for (const f of ['weight', 'workouts']) assert.equal((await h[f](req(`/api/${f}?page=` + p, c))).status, 400);
+  assert.equal((await h.workouts(req('/api/workouts?page=1'))).status, 401); assert.equal(seen.length, n);
 });
 test('a changed or old cookie is refused', async () => {
   const good = jar(await signIn()).cc_session, bad = good.slice(0, -2) + (good.endsWith('AA') ? 'BB' : 'AA');
-  for (const c of [bad, 'junk', h.seal({ token: 'T', until: Date.now() - 1 })]) assert.equal((await h.lift(req('/api/lift?name=bench', `cc_session=${c}`))).status, 401);
+  for (const c of [bad, 'junk', h.seal({ token: 'T', until: Date.now() - 1 })]) assert.equal((await h.workouts(req('/api/workouts?page=1', `cc_session=${c}`))).status, 401);
 });
 test('Hevy errors come back as plain answers', async () => {
   const c = `cc_session=${jar(await signIn()).cc_session}`;
-  for (const [m, want] of [[401, 401], [403, 403], [429, 429], [500, 502]]) { mode = m; const r = await h.lift(req('/api/lift?name=bench', c)); assert.equal(r.status, want); if (m === 401) assert.match(r.headers.getSetCookie()[0], /cc_session=;.*Max-Age=0/); }
+  for (const [m, want] of [[401, 401], [403, 403], [429, 429], [500, 502]]) { mode = m; const r = await h.workouts(req('/api/workouts?page=1', c)); assert.equal(r.status, want); if (m === 401) assert.match(r.headers.getSetCookie()[0], /cc_session=;.*Max-Age=0/); }
   mode = 200;
 });
 test('disconnect clears the cookie, and other sites cannot do it', () => {

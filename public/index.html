@@ -1,2 +1,23 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cut Check, connection test</title>
-<h1>Cut Check: connection test</h1><p><a href="/api/login">Connect Hevy</a></p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut Check: is your strength holding while your weight drops?</title>
+<meta name="description" content="Reads your Hevy log and compares you with 190,397 real lifters whose weight changed by the same amount. Then it gives you one decision.">
+<meta name="theme-color" content="#f3f6f9">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="mark" href="/" aria-label="Cut Check, start page"><i></i><i></i><i></i><b>Cut Check</b></a><div id="account"></div></header>
+<main id="main" tabindex="-1"><noscript><p class="note">Cut Check does its sums in your browser, so it needs JavaScript.</p></noscript></main>
+<footer><p>An independent companion for Hevy, not made or endorsed by Hevy. Not medical advice.</p>
+<p><a href="privacy.html">Privacy</a> <a href="https://github.com/Gacaca6/cut-check/tree/main/study">How it was tested</a> <a href="https://github.com/Gacaca6/cut-check">Code</a></p>
+<p>Comparison data: <a href="https://www.openpowerlifting.org">OpenPowerlifting</a>, public domain.</p></footer>
+<div id="live" class="vh" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

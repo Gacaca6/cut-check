@@ -1,0 +1,22 @@
+name: tests
+on: { push: { paths: ['public/**', 'server/**', 'api/**', 'test/**', 'dev.js', 'package*.json', 'playwright.config.js', '.github/workflows/test.yml'] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  sums:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { project: [chrome-wide, firefox, safari, iphone-small, android, narrowest, tablet] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npx playwright test --project=${{ matrix.project }}

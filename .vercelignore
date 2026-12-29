@@ -6,3 +6,6 @@ dev.js
 .github
 *.zip
 *.parquet
+playwright.config.js
+node_modules
+shots
