@@ -21,3 +21,10 @@ Clear of the class limit at both meets, the gap was 2.7 points (2.3 to 3.1), so 
 - That a gym log gives a strength estimate good enough for this. That is the next test.
 - That it holds for people who never compete. Even the least competitive third trains for meets.
 - That weight loss causes the change. These are records, not an experiment.
+
+## Later check: the exact ways the app uses the method
+
+The app needs two things the first test did not cover, so they were checked on the same sealed lifters. This was a check after opening them, not a new blind test. Cloud log: https://github.com/Gacaca6/cut-check/actions/runs/52597211733
+
+- **Starting strength known** (squat, bench and deadlift in the log): the "8 out of 10" range held 80.5%. For every step from 15% lost to 15% gained it held 79 to 82%. Beyond 15% it held 74.5%, so the app gives no range there.
+- **Starting strength not known:** the app uses the figures for the least competitive third. The range then held 81.0% of all lifters and 77.6% of that third. For stronger lifters the middle is about 3 points too high, and the page says so.
